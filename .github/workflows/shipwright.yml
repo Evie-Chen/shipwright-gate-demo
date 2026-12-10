@@ -1,0 +1,25 @@
+name: Shipwright
+on:
+  # pull_request (not pull_request_target): fork PRs get a read-only token and no secrets,
+  # so they degrade to hard rules only and can never auto-merge.
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: write       # only so Tier 1 PRs can have GitHub auto-merge enabled
+  pull-requests: write  # tier label + one comment
+  issues: write         # create the tier labels
+  statuses: write       # shipwright/tier commit status
+concurrency:
+  group: shipwright-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/shipwright   # later: Evie-Chen/shipwright@v1
+        with:
+          fireworks-api-key: ${{ secrets.FIREWORKS_API_KEY }}

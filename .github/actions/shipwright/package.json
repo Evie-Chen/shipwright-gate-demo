@@ -1,0 +1,15 @@
+{
+  "name": "shipwright",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "ship": "bin/ship.js" },
+  "scripts": {
+    "demo": "node bin/ship.js demo",
+    "serve": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "picomatch": "^4.0.7",
+    "yaml": "^2.9.1"
+  }
+}
