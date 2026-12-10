@@ -1,5 +1,9 @@
 # High-risk paths: GitHub asks these people to review automatically.
 # (Shipwright tier 3 paths. Approval is only enforced if "Require review from Code Owners" is on.)
+# Existing rule (kept): all source code.
+/src/                @Evie-Chen @sc-su
+
+# Tier 3 paths (later lines win).
 **/auth/**           @sc-su @Evie-Chen
 **/permissions/**    @sc-su @Evie-Chen
 **/migrations/**     @sc-su @Evie-Chen
