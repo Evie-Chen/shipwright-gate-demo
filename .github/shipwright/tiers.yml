@@ -73,5 +73,3 @@ trusted_authors:
 default_tier: 2
 
 # GitHub logins to request on live tier2 PRs (must be repo collaborators).
-# github_reviewers:
-#   - sc-su
