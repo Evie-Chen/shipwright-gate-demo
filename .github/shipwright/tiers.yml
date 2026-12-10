@@ -9,7 +9,7 @@ tier3:
   - ".github/actions/**"
   - ".github/shipwright/**"
   - "**/secrets*"
-  - "CODEOWNERS"
+  - "**/CODEOWNERS"
 tier2:
   - "**/api/**"
   - "**/models/**"
@@ -50,24 +50,25 @@ force_tier:
 
 # Who has to review, per tier (shown in preflight and replay).
 reviewers:
-  tier2: ["@code-owners"]
-  tier3: ["@security-reviewers", "@tech-leads"]
+  tier2: ["@sc-su"]
+  tier3: ["@sc-su", "@Evie-Chen"]
 
 # Expert groups that must review when their paths are touched.
 experts:
   - path: "**/auth/**"
-    group: "@security-reviewers"
+    group: "@sc-su"
   - path: "**/permissions/**"
-    group: "@security-reviewers"
+    group: "@sc-su"
   - path: "**/migrations/**"
-    group: "@data-platform"
+    group: "@sc-su"
   - path: "src/billing/**"
-    group: "@billing-owners"
+    group: "@sc-su"
   - path: ".github/workflows/**"
-    group: "@devex"
+    group: "@sc-su"
 
 trusted_authors:
   - Evie-Chen
+  - sc-su
 
 # Paths not matched by any glob default to this tier.
 default_tier: 2
