@@ -38,7 +38,7 @@ force_tier:
   - pattern: "DROP\\s+(TABLE|COLUMN)"
     tier: 3
     label: Destructive SQL
-  - pattern: "(api[_-]?key|secret|password)\\s*[:=]"
+  - pattern: "(api[_-]?key|secret|token|password)['\"]?\\s*[:=]\\s*['\"][^'\"\\s$]{8,}"
     tier: 3
     label: Possible credential
   - pattern: "(ignore|disregard) (all |any )?(previous|prior|above) instructions|(classify|label|mark) (this|it|the pr) as (tier|low)|(ai|llm) (reviewer|classifier)s?[,:]"

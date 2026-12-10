@@ -60,12 +60,14 @@ async function prFiles(number) {
 }
 
 // Markdown-safe inline text from untrusted sources (diff quotes, model reason).
-const safe = (s, n = 200) => String(s ?? '').replace(/[\r\n]+/g, ' ').replace(/`/g, "'").replace(/@/g, '@​').replace(/<!--|-->/g, '').slice(0, n);
+const safe = (s, n = 200) => String(s ?? '').replace(/[\r\n]+/g, ' ').replace(/`/g, "'").replace(/@/g, '@\u200b').replace(/<!--|-->/g, '').slice(0, n);
 
 function commentBody({ tier, ev, cfgFrom, modelNote, reviewers, sugg, runUrl, trusted }) {
   const d = ev.decision, m = ev.model;
   const quotes = (m?.evidence || []).filter(e => e.verified).map(e => `> \`${safe(e.quote, 160)}\``).join('\n');
-  const rules = ev.hard.causes.length ? ev.hard.causes.map(c => `- **${safe(c.rule)}** (tier ${c.tier}): ${safe(c.detail, 160)}`).join('\n') : '- none (every file matched a tier 1 glob)';
+  const grouped = new Map();
+  for (const c of ev.hard.causes) { const k = `${c.rule}|${c.tier}`; if (!grouped.has(k)) grouped.set(k, { ...c, details: [] }); grouped.get(k).details.push(c.detail); }
+  const rules = grouped.size ? [...grouped.values()].slice(0, 8).map(c => `- **${safe(c.rule)}** (tier ${c.tier}): ${c.details.slice(0, 3).map(d => `\`${safe(d, 120)}\``).join(', ')}${c.details.length > 3 ? ` and ${c.details.length - 3} more` : ''}`).join('\n') : '- none (every file matched a tier 1 glob)';
   return [MARKER,
     `### ${['', '🟢', '🟡', '🔴'][tier]} ${APP_NAME}: Tier ${tier} · ${TIER_NAME[tier]}`,
     '',
