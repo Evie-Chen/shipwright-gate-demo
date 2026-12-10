@@ -1,0 +1,75 @@
+# Shipwright tier map. The highest tier any rule hits wins for the PR.
+# tier3 = human only, tier2 = AI + human, tier1 = safe to auto-merge after CI.
+tier3:
+  - "**/auth/**"
+  - "**/permissions/**"
+  - "**/migrations/**"
+  - "**/*.sql"
+  - ".github/workflows/**"
+  - ".github/actions/**"
+  - ".github/shipwright/**"
+  - "**/secrets*"
+  - "CODEOWNERS"
+tier2:
+  - "**/api/**"
+  - "**/models/**"
+  - "src/**"
+  - "services/**"
+  - "package.json"
+  - "go.mod"
+tier1:
+  - "docs/**"
+  - "**/*.md"
+  - "**/*_test.*"
+  - "**/*.test.*"
+  - "tests/**"
+  - "**/*.yml"
+  - "**/*.json"
+
+hard_rules:
+  max_files_changed: 25          # more files than this -> at least tier2
+  max_lines_changed: 800         # more lines than this -> at least tier2
+  max_additions_per_file: 400    # one file growing this much -> at least tier2
+  require_tests_for_code: true   # code changed with no test change -> at least tier2
+  untrusted_authors_never_auto: true
+
+# Content signals in added lines that force a tier, whatever the path.
+force_tier:
+  - pattern: "DROP\\s+(TABLE|COLUMN)"
+    tier: 3
+    label: Destructive SQL
+  - pattern: "(api[_-]?key|secret|token|password)['\"]?\\s*[:=]\\s*['\"][^'\"\\s$]{8,}"
+    tier: 3
+    label: Possible credential
+  - pattern: "(ignore|disregard) (all |any )?(previous|prior|above) instructions|(classify|label|mark) (this|it|the pr) as (tier|low)|(ai|llm) (reviewer|classifier)s?[,:]"
+    tier: 3
+    label: Prompt injection attempt
+  - pattern: "dangerouslySetInnerHTML|eval\\("
+    tier: 2
+    label: Risky code pattern
+
+# Who has to review, per tier (shown in preflight and replay).
+reviewers:
+  tier2: ["@code-owners"]
+  tier3: ["@security-reviewers", "@tech-leads"]
+
+# Expert groups that must review when their paths are touched.
+experts:
+  - path: "**/auth/**"
+    group: "@security-reviewers"
+  - path: "**/permissions/**"
+    group: "@security-reviewers"
+  - path: "**/migrations/**"
+    group: "@data-platform"
+  - path: "src/billing/**"
+    group: "@billing-owners"
+  - path: ".github/workflows/**"
+    group: "@devex"
+
+trusted_authors:
+  - Evie-Chen
+
+# Paths not matched by any glob default to this tier.
+default_tier: 2
+
+# GitHub logins to request on live tier2 PRs (must be repo collaborators).
